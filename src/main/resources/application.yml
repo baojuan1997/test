@@ -1,0 +1,12 @@
+# 服务端口
+server:
+  port: 8080
+
+# Thymeleaf 配置（开发阶段不缓存，方便调试）
+spring:
+  thymeleaf:
+    cache: false
+    mode: HTML
+    encoding: UTF-8
+    prefix: classpath:/templates/
+    suffix: .html

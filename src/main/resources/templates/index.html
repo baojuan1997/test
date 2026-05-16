@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高校选课管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 16px;
+            color: #2c3e50;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+            color: #555;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            padding: 12px;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 13px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: #3498db;
+        }
+
+        .btn-row {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 9px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: #fff;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: #fff;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 9px 12px;
+            font-size: 14px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #3498db;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background-color: #34495e;
+            color: #fff;
+        }
+
+        th, td {
+            padding: 10px 14px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tbody tr:hover {
+            background-color: #eaf4fb;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .tag-public { background-color: #e8f5e9; color: #2e7d32; }
+        .tag-professional { background-color: #e3f2fd; color: #1565c0; }
+        .tag-elective { background-color: #fff3e0; color: #e65100; }
+
+        .empty-tip {
+            text-align: center;
+            color: #aaa;
+            padding: 30px;
+            font-size: 14px;
+        }
+
+        .msg {
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        .msg-info { background-color: #e3f2fd; color: #1565c0; border-left: 4px solid #3498db; }
+        .msg-warn { background-color: #fff3e0; color: #e65100; border-left: 4px solid #f39c12; }
+        .msg-error { background-color: #ffebee; color: #c62828; border-left: 4px solid #e74c3c; }
+
+        .csv-hint {
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        .example-data {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #666;
+            background: #f8f9fa;
+            padding: 10px 14px;
+            border-radius: 4px;
+            line-height: 1.8;
+        }
+
+        .example-data code {
+            background: #e8eaed;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>高校选课管理系统</h1>
+    <p class="subtitle">CSV 批量导入 · 去重排序 · 分类检索</p>
+
+    <!-- 导入卡片 -->
+    <div class="card">
+        <h2>数据批量导入</h2>
+        <label for="csvInput">粘贴 CSV 数据（每行一条）</label>
+        <textarea id="csvInput" placeholder="S000001,C000001,Java程序设计,专业课
+S000002,C000003,计算机网络,公共课
+S000001,C000001,Java程序设计,专业课"></textarea>
+        <div class="csv-hint">格式：studentId,courseId,courseName[,courseType]，courseType 可选（公共课/专业课/选修课）</div>
+        <div class="btn-row">
+            <button class="btn btn-primary" onclick="doImport()">导入数据</button>
+            <button class="btn btn-secondary" onclick="loadExample()">加载样例</button>
+            <button class="btn btn-danger" onclick="doClear()">清空数据</button>
+        </div>
+        <div id="importMsg" class="msg" style="display:none;"></div>
+    </div>
+
+    <!-- 检索卡片 -->
+    <div class="card">
+        <h2>选课检索</h2>
+        <label for="searchInput">输入检索关键词</label>
+        <div class="search-row">
+            <input type="text" id="searchInput" class="search-input" placeholder="支持：学生ID / 课程ID / 课程名称 / 课程类型">
+            <button class="btn btn-primary" onclick="doSearch()">搜索</button>
+        </div>
+        <div id="searchMsg" class="msg" style="display:none;"></div>
+    </div>
+
+    <!-- 展示卡片 -->
+    <div class="card">
+        <h2>选课记录 <span id="recordCount" style="font-size:13px;color:#888;font-weight:normal;"></span></h2>
+        <div id="tableWrapper">
+            <div class="empty-tip" id="emptyTip" th:if="${#lists.isEmpty(records)}">暂无选课记录，请先导入数据或点击「加载样例」</div>
+            <div class="table-wrapper" id="tableContainer" th:style="${not #lists.isEmpty(records)} ? 'display:block;' : 'display:none;'">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>学生ID</th>
+                        <th>课程ID</th>
+                        <th>课程名称</th>
+                        <th>课程类型</th>
+                    </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    <tr th:each="r, stat : ${records}">
+                        <td th:text="${stat.count}">1</td>
+                        <td th:text="${r.studentId}">S000001</td>
+                        <td th:text="${r.courseId}">C000001</td>
+                        <td th:text="${r.courseName}">Java程序设计</td>
+                        <td><span class="tag" th:classappend="${r.courseType != null and r.courseType.label.contains('公共')} ? 'tag-public' : (${r.courseType != null and r.courseType.label.contains('专业')} ? 'tag-professional' : 'tag-elective')" th:text="${r.courseType != null ? r.courseType.label : '选修课'}">专业课</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 样例数据说明 -->
+    <div class="example-data" id="exampleNote" style="display:none;">
+        <strong>样例数据：</strong><br>
+        <code>S000001,C000001,Java程序设计,专业课</code><br>
+        <code>S000001,C000002,数据结构,专业课</code><br>
+        <code>S000002,C000001,Java程序设计,专业课</code><br>
+        <code>S000002,C000003,高等数学,公共课</code><br>
+        <code>S000003,C000001,Java程序设计,专业课</code>
+    </div>
+</div>
+
+<script>
+    const EXAMPLE_CSV = `S000001,C000001,Java程序设计,专业课
+S000001,C000002,数据结构,专业课
+S000002,C000001,Java程序设计,专业课
+S000002,C000003,高等数学,公共课
+S000003,C000001,Java程序设计,专业课
+S000003,C000004,大学英语,公共课
+S000001,C000005,人工智能导论,选修课`;
+
+    function loadExample() {
+        document.getElementById('csvInput').value = EXAMPLE_CSV;
+        showMsg('importMsg', 'info', '样例已加载，点击「导入数据」提交');
+    }
+
+    function showMsg(id, type, text) {
+        const el = document.getElementById(id);
+        el.className = 'msg msg-' + type;
+        el.textContent = text;
+        el.style.display = 'block';
+    }
+
+    function typeClass(type) {
+        if (!type) return 'tag-elective';
+        if (type.includes('公共')) return 'tag-public';
+        if (type.includes('专业')) return 'tag-professional';
+        return 'tag-elective';
+    }
+
+    function renderTable(records, message) {
+        const countEl = document.getElementById('recordCount');
+        const emptyTip = document.getElementById('emptyTip');
+        const tableContainer = document.getElementById('tableContainer');
+        const tbody = document.getElementById('tableBody');
+
+        if (!records || records.length === 0) {
+            countEl.textContent = '';
+            emptyTip.style.display = 'block';
+            tableContainer.style.display = 'none';
+            return;
+        }
+
+        countEl.textContent = '（共 ' + records.length + ' 条）';
+        emptyTip.style.display = 'none';
+        tableContainer.style.display = 'block';
+        tbody.innerHTML = records.map((r, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${esc(r.studentId)}</td>
+                <td>${esc(r.courseId)}</td>
+                <td>${esc(r.courseName)}</td>
+                <td><span class="tag ${typeClass(r.courseType ? r.courseType.label : '')}">${esc(r.courseType ? r.courseType.label : '选修课')}</span></td>
+            </tr>
+        `).join('');
+    }
+
+    function esc(s) {
+        if (!s) return '';
+        const div = document.createElement('div');
+        div.textContent = s;
+        return div.innerHTML;
+    }
+
+    async function doImport() {
+        const csvText = document.getElementById('csvInput').value;
+        if (!csvText.trim()) {
+            showMsg('importMsg', 'warn', '请先输入 CSV 数据');
+            return;
+        }
+        try {
+            const start = Date.now();
+            const resp = await fetch('/api/enroll/import', {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain' },
+                body: csvText
+            });
+            const json = await resp.json();
+            const elapsed = Date.now() - start;
+
+            if (json.success) {
+                showMsg('importMsg', 'info', json.message + '（耗时 ' + elapsed + 'ms）');
+                renderTable(json.data);
+                document.getElementById('exampleNote').style.display = 'block';
+                document.getElementById('searchMsg').style.display = 'none';
+            } else {
+                showMsg('importMsg', 'error', json.message);
+            }
+        } catch (e) {
+            showMsg('importMsg', 'error', '请求失败：' + e.message);
+        }
+    }
+
+    async function doSearch() {
+        const keyword = document.getElementById('searchInput').value.trim();
+        if (!keyword) {
+            showMsg('searchMsg', 'warn', '请输入检索关键词');
+            return;
+        }
+        try {
+            const resp = await fetch('/api/enroll/search?keyword=' + encodeURIComponent(keyword));
+            const json = await resp.json();
+            if (json.success) {
+                showMsg('searchMsg', 'info', json.message);
+                renderTable(json.data);
+            } else {
+                showMsg('searchMsg', 'error', json.message);
+            }
+        } catch (e) {
+            showMsg('searchMsg', 'error', '请求失败：' + e.message);
+        }
+    }
+
+    async function doClear() {
+        document.getElementById('csvInput').value = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('importMsg').style.display = 'none';
+        document.getElementById('searchMsg').style.display = 'none';
+        document.getElementById('exampleNote').style.display = 'none';
+        document.getElementById('recordCount').textContent = '';
+        document.getElementById('emptyTip').style.display = 'block';
+        document.getElementById('tableContainer').style.display = 'none';
+    }
+
+    // 回车键触发表单提交
+    document.getElementById('searchInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') doSearch();
+    });
+
+    // 页面加载时（Thymeleaf 已渲染样例数据），同步记录数显示
+    (function syncInitialCount() {
+        const rows = document.querySelectorAll('#tableBody tr');
+        if (rows.length > 0) {
+            document.getElementById('recordCount').textContent = '（共 ' + rows.length + ' 条）';
+        }
+    })();
+</script>
+</body>
+</html>
